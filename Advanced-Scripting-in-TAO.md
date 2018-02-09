@@ -28,7 +28,7 @@ namespace oat\myExtension\scripts\tools;
 use oat\oatbox\extension\script\ScriptAction;
 use common_report_Report as Report;
 
-class MyScript extends ScripAction
+class MyScript extends ScriptAction
 {
     protected function provideOptions()
     {
