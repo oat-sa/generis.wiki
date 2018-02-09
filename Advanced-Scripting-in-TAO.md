@@ -99,7 +99,7 @@ class MyScript extends ScripAction
 Below, an example of invoking this script above via CLI:
 
 ```bash
-sudo -u www-data php index.php "oat\myExtension\scripts\tools" -s "My Super String!" --myInteger 666 --myFlag
+sudo -u www-data php index.php "oat\myExtension\scripts\tools" -s "My Super String!" --myInteger 99 --myFlag
 ```
 
 Below, an example of invoking the usage for the script via CLI:
@@ -122,4 +122,17 @@ Example - My Dummy Script
       An integer
     -f, --myFlag
       A flag
+```
+
+The scripts remain invokable in source code as in the example below
+
+```php
+use oat\myExtension\scripts\tools\MyScript;
+
+$script = new MyScript();
+$script([
+    '-s' => 'My Super String!',
+    '--myInteger' => 99,
+    '--myFlag' => true
+]);
 ```
