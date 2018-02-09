@@ -23,7 +23,7 @@ tags:
  *
  * As usual, return a Report to end your script.
  */
-namespace oat\myExtension\scripts\tools
+namespace oat\myExtension\scripts\tools;
 
 use oat\oatbox\extension\script\ScriptAction;
 use common_report_Report as Report;
@@ -47,7 +47,8 @@ class MyScript extends ScripAction
                 'defaultValue' => 0,
                 'description' => 'An integer'
             ],
-            'myFlag' => [
+            'myFlagOption' => [
+                'flag' => true
                 'prefix' => 'f',
                 'longPrefix' => 'myFlag',
                 'description' => 'A flag'
@@ -62,16 +63,16 @@ class MyScript extends ScripAction
 
     protected function run()
     {
-        // Retrieve mandatory option 'myString'.
-        $myString = $this->getOption('myString');
+        // Retrieve mandatory option 'myStringOption'.
+        $myString = $this->getOption('myStringOption');
         
-        // Retrieve non-mandatory option 'myInteger'. Defaults to 0 if not provided. 
-        $myInteger = $this->getOption('myInteger');
+        // Retrieve non-mandatory option 'myIntegerOption'. Defaults to 0 if not provided. 
+        $myInteger = $this->getOption('myIntegerOption');
 
-        // Determine wheter flag 'myFlag' is provided.
-        $myFlag = $this->hasOption('myFlag');
+        // Determine wheter flag 'myFlagOption' is provided.
+        $myFlag = $this->hasOption('myFlagOption');
 
-        // Do some stuf...
+        // Do some stuff...
         // ...
         // ...
         
@@ -93,4 +94,32 @@ class MyScript extends ScripAction
         ];
     }
 }
+```
+
+Below, an example of invoking this script above via CLI:
+
+```bash
+sudo -u www-data php index.php "oat\myExtension\scripts\tools" -s "My Super String!" --myInteger 666 --myFlag
+```
+
+Below, an example of invoking the usage for the script via CLI:
+
+```bash
+sudo -u www-data php index.php "oat\myExtension\scripts\tools" -h
+```
+
+will display
+
+```
+Example - My Dummy Script
+
+  Required arguments:
+    -s myStringOption, --myString myStringOption
+      A string
+  
+  Optional arguments:
+    -i myIntegerOption, --myInteger myIntegerOption
+      An integer
+    -f, --myFlag
+      A flag
 ```
