@@ -122,6 +122,8 @@ Example - My Dummy Script
       An integer
     -f, --myFlag
       A flag
+    -h, --help
+      Prints a help statement
 ```
 
 The scripts remain invokable in source code as in the example below
