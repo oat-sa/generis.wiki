@@ -79,7 +79,7 @@ class MyScript extends ScriptAction
         // And return a Report!
         return new Report(
             Report::TYPE_SUCCESS,
-            'Thanks for using myScript!'
+            'Thanks for using  My Dummy Script!'
         );
     }
 
