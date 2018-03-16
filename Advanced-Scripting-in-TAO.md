@@ -133,8 +133,8 @@ use oat\myExtension\scripts\tools\MyScript;
 
 $script = new MyScript();
 $script([
-    '-s' => 'My Super String!',
-    '--myInteger' => 99,
-    '--myFlag' => true
+    '-s', 'My Super String!',
+    '--myInteger', 99,
+    '--myFlag'
 ]);
 ```
