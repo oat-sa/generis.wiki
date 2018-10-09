@@ -48,7 +48,7 @@ class MyScript extends ScriptAction
                 'description' => 'An integer'
             ],
             'myFlagOption' => [
-                'flag' => true
+                'flag' => true,
                 'prefix' => 'f',
                 'longPrefix' => 'myFlag',
                 'description' => 'A flag'
@@ -69,7 +69,7 @@ class MyScript extends ScriptAction
         // Retrieve non-mandatory option 'myIntegerOption'. Defaults to 0 if not provided. 
         $myInteger = $this->getOption('myIntegerOption');
 
-        // Determine wheter flag 'myFlagOption' is provided.
+        // Determine wether flag 'myFlagOption' is provided.
         $myFlag = $this->hasOption('myFlagOption');
 
         // Do some stuff...
