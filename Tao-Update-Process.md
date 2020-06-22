@@ -462,9 +462,9 @@ php index.php "\oat\tao\scripts\tools\Migrations" -c status
 
 As we can see in the output below, everything is good. It is a good practice to check that everything is fine in the Versions and Migrations sections of the output are correct.
 
-This Migration was executed on a platform instance having only migrated once at version Version202005081221002234_tao. 
+This Migration was executed on a platform instance having only migrated once at version `Version202005081221002234_tao`. 
 
-After our update, the previous version becomes Version202005081221002234_tao, and the latest version becomesVersion202006101217421904_taoOutcomeRds.
+After our update, the previous version becomes `Version202005081221002234_tao`, and the latest version `becomesVersion202006101217421904_taoOutcomeRds`.
 
 ```
 +----------------------+------------------------------+-----------------------------------------------------------------------+
@@ -490,7 +490,7 @@ After our update, the previous version becomes Version202005081221002234_tao, an
 +----------------------+------------------------------+-----------------------------------------------------------------------+
 ```
 
-The 3rd checkpoint is about checking that our DummyFeatureManager Service has been indeed properly registered by calling . In other words, our taoOutcomeRds/config/default/DummyFeatureManager.conf.php Service Instantiation Pattern must have been copied at ~/root/installation/director/config/taoOutcomeRds/DummyFeatureManager.conf.php and its content should be relevant.
+The 3rd checkpoint is about checking that our `DummyFeatureManager` Service has been indeed properly registered by calling . In other words, our `taoOutcomeRds/config/default/DummyFeatureManager.conf.php` Service Instantiation Pattern must have been copied at `~/root/installation/director/config/taoOutcomeRds/DummyFeatureManager.conf.php` and its content should be relevant.
 
 Finally, the 4th checkpoint is about checking we have all we need in the database. Here is an example for MySQL/MariaDB.
 
@@ -520,9 +520,9 @@ Run `php index.php '\oat\tao\scripts\tools\Migrations' -c rollback -v <version>`
 
 Now that we have the appropriate new code source in our local environment, we also have to check that the Installation Process is working well. Reinstall the platform and validate the 4 following checkpoints.
 
-The 1st checkpoint is about checking that our DummyFeatureManager Service is indeed registered. In other words, a config/taoOutcomeRds/DummyFeatureManager.conf.php Service Instantiation Pattern has been generated in the platform root installation directory, by calling the ServiceLocator::register() method in our Migration Class. The content of the file must be relevant.
+The 1st checkpoint is about checking that our `DummyFeatureManager` Service is indeed registered. In other words, a `config/taoOutcomeRds/DummyFeatureManager.conf.php` Service Instantiation Pattern has been generated in the platform root installation directory, by calling the `ServiceLocator::register()` method in our Migration Class. The content of the file must be relevant.
 
-The 2nd checkpoint is to check that our Installation Script located in taoOutcomeRds/scripts/install/CreateDummyFeatureTables.php was executed. Make sure that the dummytable database table is present. 
+The 2nd checkpoint is to check that our Installation Script located in `taoOutcomeRds/scripts/install/CreateDummyFeatureTables.php` was executed. Make sure that the dummytable database table is present. 
 
 Finally, the 3rd checkpoint is to make sure that your Migration has been registered by the Installation Process, but not executed. This mechanism ensures that the Migration will not be taken into account in further Update Processes, because its related feature is already installed. You can check this by calling the following command.
 
@@ -539,7 +539,7 @@ There are other concepts to be taken into account while creating a new feature. 
 
 ## Long Migrations
 
-It is absolutely critical to respect the following rules as it could affect deployment in production.
+**It is absolutely critical to respect the following rules as it could affect deployment in production.**
 
 As soon as you consider that a Migration might take more than 1 minute in production, it is absolutely mandatory to put the code that is taking a long time to execute in a separate script. Indeed, we currently have technical limitations at deployment time: it cannot exceed 5 minutes due to our way to proceed with AWS Code Deploy.
 
@@ -551,7 +551,7 @@ Long Migrations examples:
 
 Externalize long running processes from a Migration is a 2 step process.
 
-The 1st step to externalize some long running code to a script, you must create an invokable class extending oat\oatbox\extension\AbstractAction as in the following example.
+The 1st step to externalize some long running code to a script, you must create an `invokable` class extending `oat\oatbox\extension\AbstractAction` as in the following example.
 
 ```php
 <?php
@@ -578,7 +578,7 @@ class DummyExternalProcessing extends AbstractAction
 }
 ```
 
-The 2nd step is about making sure that a person (e.g. Operations, Software Engineering) in charge of updating a TAO Platform Instance will be aware that an additional script must be run for a long time. This will be done in your Migration class by leveraging the abstractMigration::addReport() method.
+The 2nd step is about making sure that a person (e.g. Operations, Software Engineering) in charge of updating a TAO Platform Instance will be aware that an additional script must be run for a long time. This will be done in your Migration class by leveraging the `AbstractMigration::addReport() method.
 
 ```php
 <?php
@@ -616,7 +616,7 @@ final class Version202006191726251904_taoOutcomeRds extends AbstractMigration
 }
 ```
 
-As a result, the output of the tao/scripts/taoUpdate.php script will look like this.
+As a result, the output of the `tao/scripts/taoUpdate.php` script will look like this.
 
 ```
 Running extension update
@@ -653,7 +653,7 @@ Running extension update
 Update completed
 ```
 
-As a result, the person in charge of the update in production will read the output, and proceed to the execution of the DummyExternalProcessing script by calling the following command manually to finalize the deployment.
+As a result, the person in charge of the update in production will read the output, and proceed to the execution of the `DummyExternalProcessing` script by calling the following command manually to finalize the deployment.
 
 ```
 cd ~/root/installation/directory
