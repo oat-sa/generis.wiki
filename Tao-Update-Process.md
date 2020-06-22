@@ -2,12 +2,13 @@
 
 When it is time to introduce a new feature in a TAO Current Gen Extension, it is very important to understand and implement all the necessary components to make it a success. This Best Practice document is designed to help TAO Current Gen developers to understand all the essential steps to introduce a new feature.
 
-In this Best Practice document, the reader will learn how to introduce a new feature by creating a Dummy TAO Service in the taoOutcomeRds extension, in addition with all the components required to make it installed properly on a new TAO Platform Instance (Installation Process), but also integrable on a long-running TAO Platform Instance (Update Process) using Migrations to properly update configuration and database schema.
+In this Best Practice document, the reader will learn how to introduce a new feature by creating a Dummy TAO Service in the _[taoOutcomeRds](https://github.com/oat-sa/extension-tao-outcomerds)_ extension, in addition with all the components required to make it installed properly on a new TAO Platform Instance (Installation Process), but also integrable on a long-running TAO Platform Instance (Update Process) using Migrations to properly update configuration and database schema.
 
 # Core Feature Components
 
-In our Dummy Feature example, we will introduce a new DummyFeatureManager Service  that relies on an upgraded database schema. It requires that we have a dummytable table in the database on which we will rely on. The core feature component is then a simple oat\oatbox\service\ConfigurableService as described below.
+In our Dummy Feature example, we will introduce a new `DummyFeatureManager` Service  that relies on an upgraded database schema. It requires that we have a `dummytable` table in the database on which we will rely on. The core feature component is then a simple `oat\oatbox\service\ConfigurableService` as described below.
 
+```php
 <?php
 // taoOutcomeRds/model/DummyFeatureManager.php
 
@@ -139,17 +140,19 @@ class DummyFeatureManager extends ConfigurableService
         $this->getLogger()->debug('Migration Schema downgrade done.');
     }
 }
+```
 
-This is beautiful, but we now have to integrate this within the TAO ecosystem. To do so, we will have to wire everything together to make our DummyFeatureManager Service available after a successful Installation Process or Update Process.
+This is beautiful, but we now have to integrate this within the TAO ecosystem. To do so, we will have to wire everything together to make our `DummyFeatureManager` Service available after a successful Installation Process or Update Process.
 
-Installation Process
+# Installation Process
 
-In order to make sure that our DummyFeatureManager Service is registered and our database schema gets updated during a fresh TAO Installation Process, we need proceed with two things. First of all, we have to provide a default Instantiation Pattern to our Service. Secondly, we have to make sure that the database schema will be updated by creating an Installation Action.
+In order to make sure that our `DummyFeatureManager` Service is registered and our database schema gets updated during a fresh TAO Installation Process, we need proceed with two things. First of all, we have to provide a default Instantiation Pattern to our Service. Secondly, we have to make sure that the database schema will be updated by creating an Installation Action.
 
-Service Instantiation
+## Service Instantiation
 
-During a TAO Extension Installation Process, the config/default directory of the Extension will be scanned to find default Service Instantiation Patterns for implemented Services. The file name must correspond to the second part of the Service ID + .conf.php. As our DummyFeatureManager Service has the "taoOutcomeRds/DummyFeatureManager" Service ID, we will create our Service Instantiation Pattern as below.
+During a TAO Extension Installation Process, the `config/default` directory of the Extension will be scanned to find default Service Instantiation Patterns for implemented Services. The file name must correspond to the second part of the Service ID + .`conf.php`. As our `DummyFeatureManager` Service has the `"taoOutcomeRds/DummyFeatureManager"` Service ID, we will create our Service Instantiation Pattern as below.
 
+```php
 <?php
 // taoOutcomeRds/config/default/DummyFeatureManager.conf.php
 declare(strict_types=1);
@@ -163,13 +166,15 @@ use oat\taoOutcomeRds\model\DummyFeatureManager;
 return new DummyFeatureManager([
     DummyFeatureManager::OPTION_DUMMY_OPTION => 'dummy'
 ]);
+```
 
-By doing this, we are sure that at the taoOutcomeRds Extension installation time, this file will be copied in config/taoOutcomeRds/DummyFeatureManager.conf.php. The service will be then automatically registered and then available via the TAO Service Locator for further usage.
+By doing this, we are sure that at the _[taoOutcomeRds](https://github.com/oat-sa/extension-tao-outcomerds)_ Extension installation time, this file will be copied in `config/taoOutcomeRds/DummyFeatureManager.conf.php`. The service will be then automatically registered and then available via the TAO Service Locator for further usage.
 
-Installation Action
+## Installation Action
 
-We can now take care of the Installation Action containing the code to be executed to properly activate our new  feature. It is easy to implement it as an __invokable() action by extending the oat\oatbox\extension\AbstractAction class.
+We can now take care of the Installation Action containing the code to be executed to properly activate our new  feature. It is easy to implement it as an `__invokable()` action by extending the `oat\oatbox\extension\AbstractAction` class.
 
+```php
 <?php
 // taoOutcomeRds/scripts/install/CreateDummyFeatureTables.php
 declare(strict_types=1);
@@ -207,9 +212,11 @@ class CreateDummyFeatureTables extends AbstractAction
         $this->getLogger()->debug('Installation Schema upgrade done.');
     }
 }
+```
 
 The only thing we have to do to make this action being triggered during the Installation Process is to reference it into the manifest.php file of the extension. As we are introducing a new feature, take also the opportunity to update the version from 7.2.0 to 7.3.0.
 
+```php
 <?php
 
 return [
@@ -235,20 +242,24 @@ return [
     ],
     // ...
 ];
+```
 
-Update Process
+# Update Process
 
 For the Update Process, the only thing to do is to create a new Migration. Execute the following command in your terminal to create a new Migration Class Skeleton for the taoOutcomeRds extension.
 
+```
 cd ~/root/installation/directory
 php index.php "oat\tao\scripts\tools\Migrations" -c generate -e taoOutcomeRds
+```
 
-This will generate a Migration Class Skeleton in the taoOutcomeRds/migrations directory. In our specific case, the generated file is named Version202006101217421904_taoOutcomeRds.php and looks like the following.
+This will generate a Migration Class Skeleton in the `taoOutcomeRds/migrations` directory. In our specific case, the generated file is named `Version202006101217421904_taoOutcomeRds.php` and looks like the following.
 
 The version number in your own generated file will differ.
 
 It is extremely important to always generate the Migration Class Skeleton with the command described above. This is required for the Update Process to determine the order of execution and properly scan/register migrations.
 
+```php
 <?php
 // taoOutcomeRds/migrations/Version202006101217421904_taoOutcomeRds.php
 declare(strict_types=1);
@@ -290,23 +301,22 @@ final class Version202006101217421904_taoOutcomeRds extends AbstractMigration
         // this down() migration is auto-generated, please modify it to your needs
     }
 }
+```
 
 As you can see, there are 3 methods to be implemented:
 
-getDescription(): string which provides a basic description of the Migration.
+* `getDescription(): string` which provides a basic description of the Migration.
+* `up(Schema $schema): void` containing the implementation of the Migration Upgrade.
+* `down(Schema $schema): void` containing the implementation of the Migration Downgrade in case of rollback.
 
-up(Schema $schema): void containing the implementation of the Migration Upgrade.
-
-down(Schema $schema): void containing the implementation of the Migration Downgrade in case of rollback.
-
-The down() is optional. However, if you consider to ship your Migration without any way to rollback, you MUST call $this->throwIrreversibleMigrationException(); as the implementation of the down() method.
+The `down()` method is optional. However, if you consider to ship your Migration without any way to rollback, you MUST call `$this->throwIrreversibleMigrationException();` as the implementation of the down() method.
 
 Let us now customize this Migration Class Skeleton to meet our requirements:
 
-register the taoOutcomeRds/DummyFeatureManager Service to make it available through  the TAO Service Locator.
+* register the `taoOutcomeRds/DummyFeatureManager` Service to make it available through  the TAO Service Locator.
+* update the database schema.
 
-update the database schema.
-
+```php
 <?php
 // taoOutcomeRds/migrations/Version202006101217421904_taoOutcomeRds.php
 declare(strict_types=1);
@@ -374,24 +384,26 @@ final class Version202006101217421904_taoOutcomeRds extends AbstractMigration
         $this->getServiceLocator()->unregister(DummyFeatureManager::SERVICE_ID);
     }
 }
+```
 
-In the past, it was a good practice to perform database content modifications/updates (e.g. Results, Test-Taker data, …) in separate scripts. The recommendation is now to integrate database content modifications/updates in the Migrations itself for the sake of full automation. 
+# Testing the Solution
 
-Testing the Solution
+The final touch is to make sure that what we provide for the Update Process and Installation Process works. If you implemented the `down()` method of your Migration Class, you must also test the Rollback Process.
 
-The final touch is to make sure that what we provide for the Update Process and Installation Process works. If you implemented the down() method of your Migration Class, you must also test the Rollback Process.
+## Update Process Testing
 
-Update Process Testing
-
-Let us get back to the original source code state by retrieving all develop by using composer update. Install the platform. Now, switch to the appropriate branch of your feature in the composer.json file and perform composer update again to get your new feature code.
+Let us get back to the original source code state by retrieving all `develop` by using `composer update`. Install the platform. Now, switch to the appropriate branch of your feature in the `composer.json` file and perform `composer update` again to get your new feature code.
 
 We can now test what happens by launching the Update Process.
 
+```
 cd ~/root/installation/directory
 php tao/scripts/taoUpdate.php
+```
 
-You must see the following as the output of the taoUpdate.php script.
+You must see the following as the output of the `taoUpdate.php` script.
 
+```
 Running extension update
   generis already up to date
   tao already up to date
@@ -420,26 +432,33 @@ Running extension update
   Successfully updated 39 client translation bundles
   Update ID : 5eeb650a5f536
 Update completed
+```
 
-There are 4 checkpoints. 1st checkpoint, the taoOutcomeRds extension indeed updated from version 7.2.0 to 7.3.0. 
+There are 4 checkpoints. 1st checkpoint, the taoOutcomeRds extension indeed updated from version `7.2.0` to `7.3.0`. 
 
+```
 taoOutcomeRds requires update from 7.2.0 to 7.3.0
     Successfully updated taoOutcomeRds to 7.3.0
+```
 
 For the 2nd checkpoint, we can see that the Migration itself was properly executed.
 
-The [warning] message below is absolutely normal. Indeed, we did not use the provided $schema variable provided to the up() method. Doctrine Migrations then considers no SQL queries were performed. However, the necessary SQL queries to update the schema have been performed separately, in the implementation of our DummyFeatureService.
+The [warning] message below is absolutely normal. Indeed, we did not use the provided $schema variable provided to the `up()` method. Doctrine Migrations then considers no SQL queries were performed. However, the necessary SQL queries to update the schema have been performed separately, in the implementation of our `DummyFeatureService`.
 
 The reason why we do not use the $schema variable provided by Doctrine Migrations is because we wanted the TAO Persistence to remain configurable. By default, Doctrine Migrations provides a $schema variable representing the schema of the 'default' TAO Persistence. In our case, we wanted to make sure the schema changes will occur on the currently configured TAO Persistence, not the 'default' one.
 
+```
 [notice] Migrating up to oat\taoOutcomeRds\migrations\Version202006101217421904_taoOutcomeRds
 [warning] Migration oat\taoOutcomeRds\migrations\Version202006101217421904_taoOutcomeRds was executed but did not result in any SQL statements.
 [notice] finished in 71.6ms, used 4M memory, 1 migrations executed, 0 sql queries
+```
 
 We can also check that everything went well for the migration by calling the following command.
 
+```
 cd ~/root/installation/directory
 php index.php "\oat\tao\scripts\tools\Migrations" -c status
+```
 
 As we can see in the output below, everything is good. It is a good practice to check that everything is fine in the Versions and Migrations sections of the output are correct.
 
@@ -447,6 +466,7 @@ This Migration was executed on a platform instance having only migrated once at 
 
 After our update, the previous version becomes Version202005081221002234_tao, and the latest version becomesVersion202006101217421904_taoOutcomeRds.
 
+```
 +----------------------+------------------------------+-----------------------------------------------------------------------+
 | Configuration                                                                                                               |
 +----------------------+------------------------------+-----------------------------------------------------------------------+
@@ -468,11 +488,13 @@ After our update, the previous version becomes Version202005081221002234_tao, an
 | Migration Namespaces | oat\tao\migrations           | /var/www/html/tao/migrations                                          |
 |                      | oat\taoOutcomeRds\migrations | /var/www/html/taoOutcomeRds/migrations                                |
 +----------------------+------------------------------+-----------------------------------------------------------------------+
+```
 
 The 3rd checkpoint is about checking that our DummyFeatureManager Service has been indeed properly registered by calling . In other words, our taoOutcomeRds/config/default/DummyFeatureManager.conf.php Service Instantiation Pattern must have been copied at ~/root/installation/director/config/taoOutcomeRds/DummyFeatureManager.conf.php and its content should be relevant.
 
 Finally, the 4th checkpoint is about checking we have all we need in the database. Here is an example for MySQL/MariaDB.
 
+```
 MariaDB [tao-community]> DESCRIBE dummytable;
 +-------------+--------------+------+-----+---------+-------+
 | Field       | Type         | Null | Key | Default | Extra |
@@ -480,8 +502,9 @@ MariaDB [tao-community]> DESCRIBE dummytable;
 | dummycolumn | varchar(255) | NO   |     | NULL    |       |
 +-------------+--------------+------+-----+---------+-------+
 1 row in set (0.002 sec)
+```
 
-Single Migration Testing
+### Single Migration Testing
 
 Please execute/rollback migrations manually only for debugging or testing purposes. 
 
@@ -489,11 +512,11 @@ You can also test your migrations “outside” of the full Update Process. This
 
 You can run the following commands in order to test your Migrations as a single unit of work.
 
-Run sudo -u www-data php index.php '\oat\tao\scripts\tools\Migrations' -c execute -v <version> to apply single migration, where <version> is a Fully Qualified Class Name (FQCN) e.g. oat\taoOutcomeRds\migrations\Version202006101217421904_taoOutcomeRds.
+Run `php index.php '\oat\tao\scripts\tools\Migrations' -c execute -v <version>` to apply single migration, where `<version>` is a Fully Qualified Class Name (FQCN) e.g. `oat\taoOutcomeRds\migrations\Version202006101217421904_taoOutcomeRds.`
 
-Run sudo -u www-data php index.php '\oat\tao\scripts\tools\Migrations' -c rollback -v <version> to rollback single migration, where <version> is fully qualified class name.
+Run `php index.php '\oat\tao\scripts\tools\Migrations' -c rollback -v <version>` to rollback single migration, where `<version>` is fully qualified class name.____
 
-Installation Process Testing
+## Installation Process Testing
 
 Now that we have the appropriate new code source in our local environment, we also have to check that the Installation Process is working well. Reinstall the platform and validate the 4 following checkpoints.
 
@@ -503,16 +526,18 @@ The 2nd checkpoint is to check that our Installation Script located in taoOutcom
 
 Finally, the 3rd checkpoint is to make sure that your Migration has been registered by the Installation Process, but not executed. This mechanism ensures that the Migration will not be taken into account in further Update Processes, because its related feature is already installed. You can check this by calling the following command.
 
+```
 cd ~/root/installation/directory
 php index.php "oat\tao\scripts\tools\Migrations" -c status
+```
 
 The output must be exactly the same as the one you received while checking the Update Process at the 2nd checkpoint.
 
-Additional Concepts
+# Additional Concepts
 
 There are other concepts to be taken into account while creating a new feature. It is critical they are well understood.
 
-Long Migrations
+## Long Migrations
 
 It is absolutely critical to respect the following rules as it could affect deployment in production.
 
@@ -520,16 +545,15 @@ As soon as you consider that a Migration might take more than 1 minute in produc
 
 Long Migrations examples:
 
-Adding an index on an existing table column.
-
-Transforming data already stored in database.
-
-Processing massive amount of files.
+* Adding an index on an existing table column.
+* Transforming data already stored in database.
+* Processing massive amount of files.
 
 Externalize long running processes from a Migration is a 2 step process.
 
 The 1st step to externalize some long running code to a script, you must create an invokable class extending oat\oatbox\extension\AbstractAction as in the following example.
 
+```php
 <?php
 // taoOutcomeRds/scripts/update/DummyExternalProcessing.php
 declare(strict_types=1);
@@ -552,9 +576,11 @@ class DummyExternalProcessing extends AbstractAction
         return \common_report_Report::createSuccess('Meaningful success message.');
     }
 }
+```
 
 The 2nd step is about making sure that a person (e.g. Operations, Software Engineering) in charge of updating a TAO Platform Instance will be aware that an additional script must be run for a long time. This will be done in your Migration class by leveraging the abstractMigration::addReport() method.
 
+```php
 <?php
 // taoOutcomeRds/migrations/Version202006191726251904_taoOutcomeRds.php
 declare(strict_types=1);
@@ -588,9 +614,11 @@ final class Version202006191726251904_taoOutcomeRds extends AbstractMigration
         // ...
     }
 }
+```
 
 As a result, the output of the tao/scripts/taoUpdate.php script will look like this.
 
+```
 Running extension update
   generis already up to date
   tao already up to date
@@ -623,12 +651,15 @@ Running extension update
   Successfully updated 39 client translation bundles
   Update ID : 5eecf6faef7ee
 Update completed
+```
 
 As a result, the person in charge of the update in production will read the output, and proceed to the execution of the DummyExternalProcessing script by calling the following command manually to finalize the deployment.
 
+```
 cd ~/root/installation/directory
 php index.php "oat\taoOutcomeRds\scripts\update\DummyExternalProcessing"
+```
 
-Conclusion
+# Conclusion
 
 In this Best Practice document, the reader could learn how to implement a new feature from end to end for a TAO Current Gen Extension. He knows how to create a new TAO Service and configure it for installation using Service Instantiation Patterns and Installation Scripts. In addition he could learn how to properly update the database and configuration using Migrations. 
