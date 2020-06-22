@@ -662,7 +662,7 @@ php index.php "oat\taoOutcomeRds\scripts\update\DummyExternalProcessing"
 
 ## No Migration
 
-In case of your new feature or bugfix does not contain any code aiming at updating the platform (database schema, configuration, …) there is no need to create a _Migration Class_. The only thing you have to do is to update the version in the `manifest.php` file. As an example, in case of a bugfix on the [taoOutcomeRds](https://github.com/oat-sa/extension-tao-outcomerds) extension, you would perform the following change.
+In case of your new feature or bugfix does not contain any code aiming at updating the platform (database schema, configuration, …) there is no need to create a _Migration Class_. The only thing you have to do is to update the version in the `manifest.php` file. As an example, in case of a bugfix on the _[taoOutcomeRds](https://github.com/oat-sa/extension-tao-outcomerds)_ extension, you would perform the following change.
 
 ```php
 <?php
