@@ -512,9 +512,9 @@ You can also test your migrations “outside” of the full _Update Process_. Th
 
 You can run the following commands in order to test your Migrations as a single unit of work.
 
-Run `php index.php '\oat\tao\scripts\tools\Migrations' -c execute -v <version>` to apply single migration, where `<version>` is a Fully Qualified Class Name (FQCN) e.g. `oat\taoOutcomeRds\migrations\Version202006101217421904_taoOutcomeRds.`
+Run `php index.php "oat\tao\scripts\tools\Migrations" -c execute -v <version>` to apply single migration, where `<version>` is a Fully Qualified Class Name (FQCN) e.g. `oat\taoOutcomeRds\migrations\Version202006101217421904_taoOutcomeRds.`
 
-Run `php index.php '\oat\tao\scripts\tools\Migrations' -c rollback -v <version>` to rollback single migration, where `<version>` is fully qualified class name.____
+Run `php index.php "oat\tao\scripts\tools\Migrations" -c rollback -v <version>` to rollback single migration, where `<version>` is fully qualified class name.____
 
 ## Installation Process Testing
 
