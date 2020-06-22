@@ -224,7 +224,7 @@ return [
     'label' => 'extension-tao-outcomerds',
     'description' => 'extension that allows a storage in relational database',
     'license' => 'GPL-2.0',
-    // Update licence from 7.2.0 to 7.3.0.
+    // Update version from 7.2.0 to 7.3.0.
     'version' => '7.3.0',
     'author' => 'Open Assessment Technologies SA',
     'requires' => [
