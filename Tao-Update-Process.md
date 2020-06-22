@@ -660,6 +660,60 @@ cd ~/root/installation/directory
 php index.php "oat\taoOutcomeRds\scripts\update\DummyExternalProcessing"
 ```
 
+## No Migration
+
+In case of your new feature or bugfix does not contain any code aiming at updating the platform (database schema, configuration, …) there is no need to create a _Migration Class_. The only thing you have to do is to update the version in the `manifest.php` file. As an example, in case of a bugfix on the [taoOutcomeRds](https://github.com/oat-sa/extension-tao-outcomerds) extension, you would perform the following change.
+
+```php
+<?php
+// taoOutcomeRds/manifest.php
+
+return [
+    'name' => 'taoOutcomeRds',
+    'label' => 'extension-tao-outcomerds',
+    'description' => 'extension that allows a storage in relational database',
+    'license' => 'GPL-2.0',
+    // Update version from 7.2.0 to 7.2.1.
+    'version' => '7.2.1',
+    // ...
+];
+```
+
+## Irreversible Migrations
+
+Sometimes, implementing the `AbstractMigration::down()` is very difficult or close to impossible. Reverting complex data changes can take too much time to implement, or simply to execute. In such a case, an agreement must occur between the developer and the reviewer. In case of a Migration is Irreversible, the implementation of the `AbstractMigration::down()` must throw a `Doctrine\Migrations\Exception\IrreversibleMigration` exception as in the following example
+
+```php
+<?php
+// taoOutcomeRds/migrations/Version202006191726251904_taoOutcomeRds.php
+declare(strict_types=1);
+
+namespace oat\taoOutcomeRds\migrations;
+
+use Doctrine\DBAL\Schema\Schema;
+use oat\tao\scripts\tools\migrations\AbstractMigration;
+
+final class Version202006191726251904_taoOutcomeRds extends AbstractMigration
+{
+
+    public function getDescription(): string
+    {
+        return 'Irreversible Exception Example';
+    }
+
+    public function up(Schema $schema): void
+    {
+        // Do something...
+    }
+
+    public function down(Schema $schema): void
+    {
+        // This Migration is "Irreversible".
+        $this->throwIrreversibleMigrationException();
+    }
+}
+```
+
 # Conclusion
 
 In this Best Practice document, the reader could learn how to implement a new feature from end to end for a TAO Current Gen Extension. He knows how to create a new _TAO Service_ and configure it for installation using _Service Instantiation Patterns_ and _Installation Scripts_. In addition he could learn how to properly update the database and configuration using _Migrations_. 
